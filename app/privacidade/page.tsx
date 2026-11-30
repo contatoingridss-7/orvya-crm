@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Como o Orvya trata os dados pessoais de clientes e usuários, conforme a LGPD.",
 };
 
-const UPDATED_AT = "13 de outubro de 2026";
+const UPDATED_AT = "30 de novembro de 2026";
 
 // Página pública (sem login): exigida pela Meta para o app do WhatsApp e pela LGPD.
 export default function PrivacidadePage() {
@@ -63,6 +63,11 @@ export default function PrivacidadePage() {
               e leitura das mensagens.
             </li>
             <li>
+              <b>Conversas pelo Instagram (Direct) e pelo Messenger:</b> as mensagens que você envia para o perfil ou a página da empresa, os
+              comentários com palavra-chave que a empresa escolheu responder por mensagem privada, e o seu nome e nome de usuário na rede,
+              só depois que você escreve para a empresa.
+            </li>
+            <li>
               <b>Histórico comercial:</b> produtos de interesse, orçamentos, compras, contratos de locação, tarefas e anotações da equipe.
             </li>
             <li>
@@ -100,7 +105,7 @@ export default function PrivacidadePage() {
           <p>Somente com os serviços necessários para o Orvya funcionar:</p>
           <ul>
             <li>
-              <b>Meta (WhatsApp Business):</b> para enviar e receber as mensagens.
+              <b>Meta (WhatsApp Business, Instagram e Messenger):</b> para enviar e receber as mensagens.
             </li>
             <li>
               <b>Supabase:</b> banco de dados e armazenamento de arquivos, com servidores em São Paulo.
@@ -141,7 +146,10 @@ export default function PrivacidadePage() {
             <li>
               Envie um e-mail para <b>{LEGAL.email}</b> com o assunto “Exclusão de dados”.
             </li>
-            <li>Informe o número de telefone do WhatsApp usado nas conversas e o nome da empresa com quem você falou.</li>
+            <li>
+              Informe o número de telefone do WhatsApp ou o seu nome de usuário no Instagram/Messenger usado nas conversas e o nome da empresa
+              com quem você falou.
+            </li>
             <li>Podemos pedir uma confirmação de identidade antes de excluir.</li>
           </ol>
           <p>
