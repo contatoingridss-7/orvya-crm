@@ -1,5 +1,6 @@
 import { BottomNav } from "@/components/app-shell/bottom-nav";
 import { Sidebar, type ShellCompany } from "@/components/app-shell/sidebar";
+import { NewMessageSound } from "@/components/new-message-sound";
 import { ThemeSync } from "@/components/theme-toggle";
 import { isManager } from "@/lib/auth/roles";
 import { ESCALATE_HOURS, hasOpenLead, WAIT_MINUTES } from "@/lib/crm/attention";
@@ -48,6 +49,7 @@ export default async function CompanyLayout({
   return (
     <div className="app" data-role={company.role}>
       <ThemeSync theme={viewer.theme} />
+      <NewMessageSound companyId={company.id} />
       <Sidebar
         current={toShell(company)}
         companies={viewer.companies.map(toShell)}

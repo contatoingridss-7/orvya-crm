@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SoundToggle } from "@/components/new-message-sound";
 import { ProfileMenu } from "@/components/profile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getViewer } from "@/lib/auth/viewer";
@@ -21,6 +22,7 @@ export async function PageHeader({ title, subtitle, actions }: PageHeaderProps) 
       </div>
       <div className="flex-1" />
       {actions}
+      <SoundToggle />
       <ThemeToggle persist />
       {viewer?.active && <ProfileMenu userId={viewer.id} name={viewer.fullName} avatarUrl={viewer.avatarUrl} />}
       {/* No celular a lateral some com o botão Sair; ele aparece aqui. */}
