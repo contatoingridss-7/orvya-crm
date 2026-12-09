@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PushSetting } from "@/components/push-setup";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { saveAvatar } from "@/lib/auth/actions";
@@ -34,7 +35,7 @@ function Avatar({ name, url, size }: { name: string; url: string | null; size: "
 }
 
 /** Foto redonda no topo (com o arco girando) e o "Meu perfil" para trocar a foto. */
-export function ProfileMenu({ userId, name, avatarUrl }: { userId: string; name: string; avatarUrl: string | null }) {
+export function ProfileMenu({ userId, name, avatarUrl, pushKey = null }: { userId: string; name: string; avatarUrl: string | null; pushKey?: string | null }) {
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -100,6 +101,7 @@ export function ProfileMenu({ userId, name, avatarUrl }: { userId: string; name:
             )}
           </div>
           <small className="text-xs text-muted">A foto aparece no topo do Orvya. O nome é alterado pelo administrador, em Equipe.</small>
+          <PushSetting publicKey={pushKey} />
         </div>
       </Modal>
     </>

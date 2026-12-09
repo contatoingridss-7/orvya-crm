@@ -25,6 +25,12 @@ decisões tomadas e o que falta, para retomar o trabalho numa conversa nova.
 | 3b-1 | Tela Conversas ao vivo (Realtime), resposta com janela de 24 h, assumir, marcar lida, mídia por URL assinada (`/api/media/[id]`), retry do nono dígito (BR) |
 | — | Política de privacidade pública `/privacidade` (#exclusao), rodapé com "VÉR7ICE Orvya é uma marca de Ingrid Santos Soares · CNPJ 64.998.911/0001-32", ícone em `docs/marca` |
 
+## Avisos de mensagem nova (09/12/2026)
+- **Com o Orvya aberto:** sinal sonoro (`components/new-message-sound.tsx`): tempo real + consulta a cada 12 s, libera o áudio em qualquer toque, aviso na tela quando o navegador bloqueia, título "(n)" com a aba escondida.
+- **Com o Orvya fechado (Web Push):** `public/sw.js` (service worker), `app/manifest.ts` (app instalável), `lib/push/*` (chaves, envio, ações), `components/push-setup.tsx` (faixa "Ativar avisos" e linha no Meu perfil), migration `0041_avisos_push.sql` (tabela `push_subscriptions`, RLS: cada pessoa só os próprios aparelhos).
+- **Quem recebe:** a pessoa responsável pela conversa; sem responsável, gestores da empresa e administradores. O aviso não leva nome de cliente nem texto da mensagem (LGPD). Disparo em `lib/whatsapp/inbound.ts` e `lib/instagram/inbound.ts` (WhatsApp, Instagram e Messenger), depois da triagem.
+- **Para ligar em produção:** rodar a migration 0041 no Supabase; criar no Vercel `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` (o trio fica em `.env.local`; par novo: `npx web-push generate-vapid-keys`); fazer novo deploy; cada pessoa ativa em cada aparelho. **iPhone:** só funciona com o Orvya adicionado à Tela de Início (iOS 16.4 ou mais). Sem as chaves ou sem a tabela o sistema funciona igual, só sem este aviso.
+
 ## Meta / WhatsApp
 - App **Orvya LocPress** no Gerenciador de Negócios da LocPress, publicado (Ao vivo). Caso de uso WhatsApp, webhook verificado, campo `messages` assinado (versão no painel v26.0; `META_GRAPH_VERSION=v25.0` na Vercel).
 - Número de **teste** da Meta conectado na vaga 1 da LocPress (funil Locação), token **permanente** (usuário do sistema). Testado ponta a ponta: receber, mídia, responder.

@@ -12,6 +12,9 @@ const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display
 export const metadata: Metadata = {
   title: { default: `Orvya · ${SLOGAN}`, template: "%s · Orvya" },
   description: "CRM comercial com WhatsApp, agente de IA e funil de vendas.",
+  // Instalável na Tela de Início do iPhone (necessário para o aviso com o app fechado) e do Android.
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Orvya", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

@@ -1,8 +1,10 @@
 import { BottomNav } from "@/components/app-shell/bottom-nav";
 import { Sidebar, type ShellCompany } from "@/components/app-shell/sidebar";
 import { NewMessageSound } from "@/components/new-message-sound";
+import { PushBanner } from "@/components/push-setup";
 import { ThemeSync } from "@/components/theme-toggle";
-import { isManager } from "@/lib/auth/roles";
+import { isManager, SALES_ROLES } from "@/lib/auth/roles";
+import { pushPublicKey } from "@/lib/push/config";
 import { ESCALATE_HOURS, hasOpenLead, WAIT_MINUTES } from "@/lib/crm/attention";
 import { requireCompany, type CompanyAccess } from "@/lib/auth/viewer";
 import { createClient } from "@/lib/supabase/server";
@@ -50,6 +52,7 @@ export default async function CompanyLayout({
     <div className="app" data-role={company.role}>
       <ThemeSync theme={viewer.theme} />
       <NewMessageSound companyId={company.id} />
+      {SALES_ROLES.includes(company.role) && <PushBanner publicKey={pushPublicKey()} />}
       <Sidebar
         current={toShell(company)}
         companies={viewer.companies.map(toShell)}

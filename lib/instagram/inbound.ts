@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { routePipeline } from "@/lib/crm/routing";
+import { notifyInbound } from "@/lib/push/send";
 import { fetchIgProfile, fetchMessengerProfile, sendDirectText, sendPrivateReply } from "./graph";
 import { fillLinkReply, menuChoice, menuQuickReplies, whatsappLink } from "./menu";
 
@@ -317,6 +318,8 @@ async function handleMessaging(ctx: Ctx, rules: Rule[], menu: Menu | null, ev: I
   }
   await ctx.admin.rpc("conversation_inbound", { p_conversation: conv.id, p_at: at, p_preview: body });
   if (attachment?.payload?.url) await saveMedia(ctx, attachment.payload.url, conv.id, messageId);
+  // Aviso no celular ou computador de quem responde pela conversa, mesmo com o Orvya fechado (Web Push).
+  await notifyInbound(ctx.admin, conv.id).catch(() => undefined);
 
   // Botão do menu tocado: responde com o link do WhatsApp (o assunto vai escrito na mensagem).
   const choice = menu ? menuChoice(menu.options, m.quick_reply?.payload) : null;

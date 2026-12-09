@@ -384,6 +384,100 @@
     }
   }
 
+  /* Faixa para ativar o aviso com o Orvya fechado (Web Push) e a linha do Meu perfil. */
+  .push-banner {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 46;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(680px, calc(100vw - 24px));
+    padding: 12px 14px;
+    border-radius: 14px;
+    border-left: 3px solid var(--amber);
+    background: var(--toast);
+    color: #fff;
+    box-shadow: var(--shadow-lg);
+  }
+  .push-banner svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .push-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .push-text b {
+    font-weight: 700;
+  }
+  .push-text span {
+    opacity: 0.85;
+  }
+  .push-go,
+  .push-later {
+    flex: none;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .push-go {
+    border: 0;
+    background: var(--grad);
+    color: #fff;
+  }
+  .push-later {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: transparent;
+    color: inherit;
+  }
+  .push-go:disabled,
+  .push-later:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .push-setting {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .push-setting b {
+    color: var(--title, var(--ink));
+    font-size: 14px;
+  }
+  .push-setting .push-later {
+    border-color: var(--line-2);
+    color: var(--ink);
+  }
+  @media (max-width: 900px) {
+    .push-banner {
+      flex-wrap: wrap;
+    }
+    .push-text {
+      flex-basis: calc(100% - 40px);
+    }
+  }
+
   .panel {
     background: var(--surface);
     border: 1px solid var(--line);

@@ -3,6 +3,7 @@ import { SoundToggle } from "@/components/new-message-sound";
 import { ProfileMenu } from "@/components/profile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getViewer } from "@/lib/auth/viewer";
+import { pushPublicKey } from "@/lib/push/config";
 
 type PageHeaderProps = {
   title: string;
@@ -24,7 +25,7 @@ export async function PageHeader({ title, subtitle, actions }: PageHeaderProps) 
       {actions}
       <SoundToggle />
       <ThemeToggle persist />
-      {viewer?.active && <ProfileMenu userId={viewer.id} name={viewer.fullName} avatarUrl={viewer.avatarUrl} />}
+      {viewer?.active && <ProfileMenu userId={viewer.id} name={viewer.fullName} avatarUrl={viewer.avatarUrl} pushKey={pushPublicKey()} />}
       {/* No celular a lateral some com o botão Sair; ele aparece aqui. */}
       <form action="/auth/sair" method="post" className="only-mobile">
         <button type="submit" className="icon-btn" aria-label="Sair" title="Sair">

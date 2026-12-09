@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { routePipeline } from "@/lib/crm/routing";
+import { notifyInbound } from "@/lib/push/send";
 import { fillAfterHours, isOpen, parseHours } from "./after-hours";
 import { sendButtonsMessage, sendTextMessage } from "./graph";
 import { storeInboundMedia } from "./media";
@@ -313,6 +314,9 @@ async function handleInbound(ctx: Ctx, value: WaChangeValue, m: WaMessage) {
   // Botão da triagem tocado: leva o lead ao funil escolhido (e ao vendedor de lá, pelo rodízio).
   const choice = m.interactive?.button_reply?.id;
   if (leadId && choice?.startsWith(TRIAGE_PREFIX)) await applyTriage(ctx, leadId, choice.slice(TRIAGE_PREFIX.length), body).catch(() => undefined);
+  // Aviso no celular ou computador de quem responde pela conversa, mesmo com o Orvya fechado (Web Push).
+  // Depois da triagem, para já saber o vendedor do rodízio. Falha aqui nunca impede o registro da mensagem.
+  await notifyInbound(ctx.admin, conversation.id).catch(() => undefined);
   // Falha na resposta automática não pode impedir o registro da mensagem do cliente.
   if (lead?.triage) await triageMenu(ctx, conversation.id, m.from, sentAt).catch(() => undefined);
   await afterHoursReply(ctx, conversation.id, m.from, sentAt).catch(() => undefined);
