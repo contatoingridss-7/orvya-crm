@@ -11,11 +11,11 @@ const schema = z.object({
   intro: z.string().trim().min(1, "Escreva a mensagem.").max(1024),
   options: z
     .array(z.object({ title: z.string().trim().min(1, "Dê um nome a cada botão.").max(20, "Cada botão pode ter até 20 caracteres."), pipelineId: z.uuid("Escolha o funil de cada botão.") }))
-    .min(1, "Inclua pelo menos um botão.")
+    // Sem botões = só a saudação em texto (padrão). Com botões, o menu de assunto (até 3).
     .max(3, "O WhatsApp aceita até 3 botões."),
 });
 
-/** Triagem do WhatsApp: gestor com acesso às configurações ou admin (o RLS confere de novo). */
+/** Saudação (e triagem) do WhatsApp: gestor com acesso às configurações ou admin (o RLS confere de novo). */
 export async function saveTriage(slug: string, input: z.input<typeof schema>): Promise<ActionResult> {
   const viewer = await getViewer();
   const company = viewer?.active ? viewer.companies.find((c) => c.slug === slug) : undefined;
@@ -25,8 +25,10 @@ export async function saveTriage(slug: string, input: z.input<typeof schema>): P
   const d = parsed.data;
 
   const supabase = await createClient();
-  const { count } = await supabase.from("pipelines").select("id", { count: "exact", head: true }).eq("company_id", company.id).in("id", d.options.map((o) => o.pipelineId));
-  if ((count ?? 0) !== new Set(d.options.map((o) => o.pipelineId)).size) return { ok: false, error: "Funil inválido." };
+  if (d.options.length) {
+    const { count } = await supabase.from("pipelines").select("id", { count: "exact", head: true }).eq("company_id", company.id).in("id", d.options.map((o) => o.pipelineId));
+    if ((count ?? 0) !== new Set(d.options.map((o) => o.pipelineId)).size) return { ok: false, error: "Funil inválido." };
+  }
   const { error } = await supabase.from("whatsapp_triage").upsert(
     {
       company_id: company.id,
@@ -39,5 +41,6 @@ export async function saveTriage(slug: string, input: z.input<typeof schema>): P
   );
   if (error) return { ok: false, error: "Não foi possível salvar. Confira se a migration 0030 foi rodada." };
   revalidatePath(`/${slug}/config/automacoes`);
-  return { ok: true, message: d.enabled ? "Triagem salva e ligada." : "Triagem salva (desligada)." };
+  const what = d.options.length ? "Triagem" : "Saudação";
+  return { ok: true, message: d.enabled ? `${what} salva e ligada.` : `${what} salva (desligada).` };
 }

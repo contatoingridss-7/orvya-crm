@@ -12,8 +12,9 @@ import { saveTriage } from "./triage-actions";
 export type Triage = { enabled: boolean; intro: string; options: { title: string; pipelineId: string }[] };
 
 /**
- * Primeiro contato no WhatsApp sem palavra-chave: o cliente recebe até 3 botões de assunto;
- * o botão leva o lead ao funil escolhido e, pelo rodízio, ao vendedor de lá.
+ * Primeiro contato no WhatsApp sem palavra-chave. Padrão: saudação curta em texto, sem botões ("Você está falando com
+ * a empresa X. Em que posso te ajudar?"). Opcional: até 3 botões de assunto, que levam o lead ao funil escolhido e,
+ * pelo rodízio, ao vendedor de lá.
  */
 export function TriageManager({
   slug,
@@ -32,9 +33,9 @@ export function TriageManager({
   const toast = useToast();
   const [pending, start] = useTransition();
   const [enabled, setEnabled] = useState(settings?.enabled ?? false);
-  const [intro, setIntro] = useState(settings?.intro ?? `Olá! Aqui é a ${companyName}. Para te atender mais rápido, escolha o assunto:`);
+  const [intro, setIntro] = useState(settings?.intro ?? `Oi! Você está falando com a ${companyName}. Tudo bem? Em que posso te ajudar?`);
   const [options, setOptions] = useState<{ title: string; pipelineId: string }[]>(() => {
-    const list = settings?.options?.length ? settings.options : [{ title: "", pipelineId: pipelines[0]?.id ?? "" }];
+    const list = settings?.options ?? [];
     return [...list, ...Array(3).fill(null).map(() => ({ title: "", pipelineId: pipelines[0]?.id ?? "" }))].slice(0, 3);
   });
   const [error, setError] = useState<string>();
@@ -52,9 +53,9 @@ export function TriageManager({
 
   return (
     <Panel
-      title="Triagem no WhatsApp"
-      subtitle="Quem escreve pela primeira vez sem palavra-chave recebe botões de assunto. O botão escolhido leva o lead ao funil certo e, pelo rodízio, ao vendedor de lá. Sem custo."
-      actions={<Switch label={enabled ? "Desligar triagem" : "Ligar triagem"} checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />}
+      title="Saudação automática no WhatsApp"
+      subtitle="Quem escreve pela primeira vez sem palavra-chave recebe esta mensagem. Sem botões, vai só o texto, curto e convidando a pessoa a falar. Se cadastrar botões de assunto, o botão escolhido leva o lead ao funil certo e, pelo rodízio, ao vendedor de lá. Sem custo."
+      actions={<Switch label={enabled ? "Desligar saudação" : "Ligar saudação"} checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />}
     >
       {loadError && <Notice tone="bad">Não foi possível carregar. Rode a migration 0030 no Supabase.</Notice>}
       <div className="grid gap-3">
@@ -88,10 +89,10 @@ export function TriageManager({
             </select>
           </div>
         ))}
-        <small className="text-xs text-muted">Até 20 caracteres por botão (limite do WhatsApp). Botão sem texto não aparece.</small>
+        <small className="text-xs text-muted">Deixe os botões em branco para enviar só a saudação (recomendado). Até 20 caracteres por botão (limite do WhatsApp); botão sem texto não aparece.</small>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" loading={pending} onClick={save}>
-            Salvar triagem
+            Salvar saudação
           </Button>
           {error && <Notice tone="bad">{error}</Notice>}
         </div>

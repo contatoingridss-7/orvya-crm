@@ -333,14 +333,35 @@ async function loadTriage(ctx: Ctx): Promise<{ intro: string; options: { title: 
     .filter((o) => o.title?.trim() && o.pipeline_id)
     .slice(0, 3)
     .map((o) => ({ title: o.title!.trim().slice(0, 20), pipelineId: o.pipeline_id! }));
-  return options.length ? { intro: data.intro, options } : null;
+  // Sem botões: saudação em texto simples (padrão de 11/12/2026). Com botões, o menu de assunto de antes.
+  return data.intro?.trim() ? { intro: data.intro.trim(), options } : null;
 }
 
-/** Primeiro contato sem palavra-chave: botões de assunto (dentro da janela aberta pelo cliente, sem custo). */
+/**
+ * Primeiro contato sem palavra-chave. Sem botões cadastrados: saudação curta em texto ("Você está falando com a empresa X.
+ * Em que posso te ajudar?"), dentro da janela aberta pelo cliente, sem custo. Com botões: menu de assunto.
+ */
 async function triageMenu(ctx: Ctx, conversationId: string, to: string, sentAt: string) {
   if (!ctx.token || Date.now() - new Date(sentAt).getTime() > 30 * 60_000) return;
   const cfg = await loadTriage(ctx);
   if (!cfg) return;
+  if (!cfg.options.length) {
+    // Fora do horário a mensagem de "fora do horário" já responde: não manda duas respostas automáticas seguidas.
+    if (await afterHoursCovers(ctx, sentAt)) return;
+    const wamid = await sendTextMessage(ctx.number.phone_number_id, ctx.token, to, cfg.intro);
+    await insertMessage(ctx, {
+      conversation_id: conversationId,
+      direction: "out",
+      sender: "system",
+      msg_type: "greeting",
+      body: cfg.intro,
+      wa_message_id: wamid,
+      status: "sent",
+      source: "orvya",
+      sent_at: new Date().toISOString(),
+    });
+    return;
+  }
   const wamid = await sendButtonsMessage(
     ctx.number.phone_number_id,
     ctx.token,
@@ -380,6 +401,16 @@ async function applyTriage(ctx: Ctx, leadId: string, pipelineId: string, title: 
   await ctx.admin
     .from("activities")
     .insert({ company_id: ctx.number.company_id, lead_id: leadId, kind: "system", body: `Triagem: o cliente escolheu “${title}”.` });
+}
+
+/** A mensagem de "fora do horário" está ligada e a mensagem chegou fora do horário (ela já vai responder). */
+async function afterHoursCovers(ctx: Ctx, sentAt: string): Promise<boolean> {
+  const { data: cfg } = await ctx.admin
+    .from("whatsapp_after_hours")
+    .select("enabled, hours")
+    .eq("company_id", ctx.number.company_id)
+    .maybeSingle<{ enabled: boolean; hours: unknown }>();
+  return !!cfg?.enabled && !isOpen(parseHours(cfg.hours), new Date(sentAt));
 }
 
 /**
