@@ -23,6 +23,7 @@ import {
   type SendConversation,
 } from "@/lib/whatsapp/send";
 import { cleanParam, countParams } from "@/lib/whatsapp/templates";
+import { signMessage } from "@/lib/whatsapp/staff-name";
 import { isWindowOpen } from "@/lib/whatsapp/window";
 import { instagramErrorText } from "@/lib/instagram/graph";
 import { sendInstagramText } from "@/lib/instagram/send";
@@ -92,20 +93,22 @@ export async function sendText(slug: string, input: z.input<typeof sendSchema>):
   if (!ctx) return NO_ACCESS;
   const parsed = sendSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Mensagem inválida." };
+  // O cliente vê o nome de quem escreveu; o que fica guardado é o texto como foi enviado.
+  const text = signMessage(ctx.viewer.fullName, parsed.data.text);
 
   // Instagram Direct: mesmas regras de acesso, prazo do Instagram (24 h / 7 dias para a equipe).
   const igConv = await loadConversation(ctx, parsed.data.conversationId);
   if (igConv?.channel === "instagram" || igConv?.channel === "messenger") {
     if (!ctx.manager && igConv.assigned_to && igConv.assigned_to !== ctx.viewer.id) return { ok: false, error: "Esta conversa é de outro vendedor." };
-    if (parsed.data.text.length > 1000) return { ok: false, error: "No Instagram, a mensagem pode ter até 1.000 caracteres." };
+    if (text.length > 1000) return { ok: false, error: "No Instagram, a mensagem pode ter até 1.000 caracteres (com o seu nome)." };
     let sent: Awaited<ReturnType<typeof sendInstagramText>>;
     try {
-      sent = await sendInstagramText(igConv, parsed.data.text);
+      sent = await sendInstagramText(igConv, text);
     } catch (e) {
       return { ok: false, error: instagramErrorText(e) };
     }
     if (!sent.ok) return sent;
-    const r = await recordOutbound(ctx, igConv, { wamid: sent.mid, body: parsed.data.text, msgType: "text" });
+    const r = await recordOutbound(ctx, igConv, { wamid: sent.mid, body: text, msgType: "text" });
     revalidatePath(`/${slug}/conversas`);
     return r;
   }
@@ -120,12 +123,12 @@ export async function sendText(slug: string, input: z.input<typeof sendSchema>):
 
   let wamid: string;
   try {
-    wamid = await sendWithNinthDigitRetry(to, (dest) => sendTextMessage(phoneNumberId, token, dest, parsed.data.text));
+    wamid = await sendWithNinthDigitRetry(to, (dest) => sendTextMessage(phoneNumberId, token, dest, text));
   } catch (e) {
     return { ok: false, error: sendErrorMessage(e) };
   }
 
-  const r = await recordOutbound(ctx, conv, { wamid, body: parsed.data.text, msgType: "text" });
+  const r = await recordOutbound(ctx, conv, { wamid, body: text, msgType: "text" });
   revalidatePath(`/${slug}/conversas`);
   return r;
 }
