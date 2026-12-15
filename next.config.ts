@@ -4,7 +4,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Conversor de áudio (mensagem de voz): binário fora do bundle, incluído só na rota que converte.
   serverExternalPackages: ["ffmpeg-static"],
-  outputFileTracingIncludes: { "/api/audio/voz": ["./node_modules/ffmpeg-static/ffmpeg"] },
+  // Também na tela de conversas: o reenvio de áudio (server action) reconverte o arquivo ali.
+  outputFileTracingIncludes: {
+    "/api/audio/voz": ["./node_modules/ffmpeg-static/ffmpeg"],
+    "/*/conversas": ["./node_modules/ffmpeg-static/ffmpeg"],
+  },
   async headers() {
     // O service worker dos avisos nunca fica em cache: uma versão nova vale na hora.
     return [
