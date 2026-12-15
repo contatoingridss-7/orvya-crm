@@ -11,7 +11,8 @@ import { formatBRL } from "@/lib/format";
 import { formatPhone, toE164 } from "@/lib/phone";
 import { budgetBlock, loadPaidBudget } from "@/lib/whatsapp/budget";
 import { phoneCandidates } from "@/lib/whatsapp/payload";
-import { markAsRead, sendButtonsMessage, sendLocationMessage, sendLocationRequest, sendMediaMessage, sendTextMessage, uploadMedia, VOICE_MIME } from "@/lib/whatsapp/graph";
+import { toVoiceNote } from "@/lib/media/voice";
+import { markAsRead,sendButtonsMessage, sendLocationMessage, sendLocationRequest, sendMediaMessage, sendTextMessage, uploadMedia, VOICE_MIME } from "@/lib/whatsapp/graph";
 import { isGoogleMapsHost, locationBody, mapsUrl, parseCoordinates, parseLocationBody, placeLabel, type Coordinates } from "@/lib/location";
 import {
   deliverTemplate,
@@ -788,6 +789,20 @@ export async function resendMessage(slug: string, messageId: string): Promise<Ac
       const { data: signed } = await admin.storage.from("whatsapp-media").createSignedUrl(msg.media_path, 3600);
       if (!signed) return { ok: false, error: "O arquivo não está mais disponível. Envie de novo pelo Anexar." };
       const kind = msg.msg_type;
+      if (kind === "audio") {
+        // Áudio que a Meta recusou: reenviar o mesmo arquivo falha de novo. Converte outra vez
+        // (perfil atual), sobe para a Meta e manda como mensagem de voz.
+        const { data: blob } = await admin.storage.from("whatsapp-media").download(msg.media_path);
+        if (!blob) return { ok: false, error: "O arquivo não está mais disponível. Grave o áudio de novo." };
+        let bytes: Uint8Array;
+        try {
+          bytes = new Uint8Array(await toVoiceNote(await blob.arrayBuffer()));
+        } catch {
+          return { ok: false, error: "Não foi possível preparar o áudio. Grave de novo." };
+        }
+        const mediaId = await uploadMedia(phoneNumberId, token, bytes, VOICE_MIME, "audio.ogg");
+        return done(await sendWithNinthDigitRetry(to, (dest) => sendMediaMessage(phoneNumberId, token, dest, { kind, link: signed.signedUrl, mediaId, voice: true })));
+      }
       return done(await sendWithNinthDigitRetry(to, (dest) => sendMediaMessage(phoneNumberId, token, dest, { kind, link: signed.signedUrl, caption: text || undefined })));
     }
   } catch (e) {
